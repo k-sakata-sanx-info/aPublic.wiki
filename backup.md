@@ -10,7 +10,7 @@ TIME=$(date +"%H%M%S")
 BACKUP_DIR="$BACKUP_BASE_DIR/$DATE/$BRANCH_NAME/${BRANCH_NAME}_${DATE}_${TIME}"
 mkdir -p "$BACKUP_DIR"
 
-STATUS_LOG="$BACKUP_DIR/__git_staus.txt"
+STATUS_LOG="$BACKUP_DIR/__git_status.txt"
 COMMIT_LOG="$BACKUP_DIR/__git_log.txt"
 DIFF_LIST_LOG="$BACKUP_DIR/__backup_list.txt"
 TEMP_FILE="$BACKUP_DIR/_temp.txt"
