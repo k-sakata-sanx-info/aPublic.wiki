@@ -19,7 +19,6 @@ function TextBridge {
     $isTxt    = $fileName.ToLower().EndsWith(".txt")
 
     if ($isTxt) {
-        # 復元処理：".txt" を除いた名前で保存（2行目は参考メタ）
         $baseName = $fileName.Substring(0, $fileName.Length - 4)
         $lines = Get-Content $FilePath
 
