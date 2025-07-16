@@ -3,36 +3,55 @@ function TextBridge {
     param (
         [string]$FilePath
     )
+
+    if (-not [System.IO.Path]::IsPathRooted($FilePath)) {
+        $FilePath = Join-Path $PWD $FilePath
+    }
+    $FilePath = [System.IO.Path]::GetFullPath($FilePath)
+
     if (-not (Test-Path $FilePath)) {
+        Write-Host "ファイルが見つかりません: $FilePath"
         return
     }
-    $dir = [System.IO.Path]::GetDirectoryName($FilePath)
-    $ext = [System.IO.Path]::GetExtension($FilePath).ToLower()
-    $base = [System.IO.Path]::GetFileNameWithoutExtension($FilePath)
-    if ($ext -eq ".txt") {
+
+    $dir      = [System.IO.Path]::GetDirectoryName($FilePath)
+    $fileName = [System.IO.Path]::GetFileName($FilePath)
+    $isTxt    = $fileName.ToLower().EndsWith(".txt")
+
+    if ($isTxt) {
+        # 復元処理：".txt" を除いた名前で保存（2行目は参考メタ）
+        $baseName = $fileName.Substring(0, $fileName.Length - 4)
         $lines = Get-Content $FilePath
-        if ($lines.Count -lt 2) {
+
+        if ($lines.Count -lt 1) {
+            Write-Host "ファイル内容が不正です（Base64行がありません）"
             return
         }
-        $originalName = $lines[0]
-        $base64 = $lines[1]
+
+        $base64 = $lines[0]
         try {
             $bytes = [Convert]::FromBase64String($base64)
         } catch {
+            Write-Host "Base64 変換に失敗しました"
             return
         }
-        $outPath = Join-Path $dir $originalName
+        $outPath = Join-Path $dir $baseName
         [System.IO.File]::WriteAllBytes($outPath, $bytes)
-        Write-Host "$outPath"
+        Write-Host "復元完了: $outPath"
     }
     else {
-        $bytes = [System.IO.File]::ReadAllBytes($FilePath)
+        try {
+            $bytes = [System.IO.File]::ReadAllBytes($FilePath)
+        } catch {
+            Write-Host "ファイル読み込みに失敗しました: $FilePath"
+            return
+        }
         $base64 = [Convert]::ToBase64String($bytes)
-        $filename = [System.IO.Path]::GetFileName($FilePath)
-        $content = @($filename, $base64)
-        $outPath = Join-Path $dir "$base.txt"
+        $content = @($base64, $fileName)
+        $outPath = Join-Path $dir "$fileName.txt"
         $content | Set-Content $outPath
-        Write-Host "$outPath"
+        Write-Host "変換完了: $outPath"
     }
 }
+
 ```
