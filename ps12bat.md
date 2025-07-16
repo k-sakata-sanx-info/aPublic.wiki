@@ -13,7 +13,7 @@ FOR /F "usebackq delims=" %%L IN ("%ps1file%") DO (
     ECHO SET "X=%%X%% !line!">>"%outfile%"
 )
 ECHO powershell -Command "%%X%%" >> "%outfile%"
-ECHO TIMEOUT 5>>"%outfile%"
+( echo TIMEOUT 5 ) >>"%outfile%"
 ECHO "%outfile%"
 TIMEOUT /T 3
 endlocal
